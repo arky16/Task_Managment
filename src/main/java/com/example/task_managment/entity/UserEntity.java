@@ -1,4 +1,4 @@
-package com.entity;
+package com.example.task_managment.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

@@ -1,8 +1,9 @@
-package service;
+package com.example.task_managment.service;
 
+import com.example.task_managment.repository.TaskRepository;
 import org.springframework.scheduling.config.Task;
 import org.springframework.stereotype.Service;
-import repository.TaskRepository;
+
 
 import java.util.List;
 

@@ -1,8 +1,9 @@
-package com.controller;
+package com.example.task_managment.controller;
 
+import com.example.task_managment.service.TaskService;
 import org.springframework.scheduling.config.Task;
 import org.springframework.web.bind.annotation.*;
-import service.TaskService;
+
 
 import java.util.List;
 

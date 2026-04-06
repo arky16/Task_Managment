@@ -1,4 +1,4 @@
-package com.config;
+package com.example.task_managment.config;
 
 
 import org.springframework.context.annotation.Bean;
@@ -10,10 +10,11 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http){
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         http
-                .csrf(csrf->csrf.disable())
-                .authorizeHttpRequests(auth-> auth
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
                         .anyRequest().authenticated()
                 );
