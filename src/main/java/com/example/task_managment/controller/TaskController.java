@@ -1,4 +1,4 @@
-package controller;
+package com.controller;
 
 import org.springframework.scheduling.config.Task;
 import org.springframework.web.bind.annotation.*;
@@ -29,12 +29,12 @@ public class TaskController {
 
     @PutMapping("/tasks/edit/{id}")
     public Task editTask(@RequestBody Task task){
-       return taskService.updateTask(task);
+        return taskService.updateTask(task);
     }
 
     @PostMapping("/tasks/assign/{id}")
     public Task assignTask(@RequestBody Task task){
-       return taskService.assignTask(task);
+        return taskService.assignTask(task);
     }
 
 

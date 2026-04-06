@@ -1,4 +1,4 @@
-package entity;
+package com.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -28,5 +28,5 @@ public class Tasks {
 
     @ManyToOne
     @JoinColumn(name = "task_id")
-    private UserEntity user;
+    private entity.UserEntity user;
 }
