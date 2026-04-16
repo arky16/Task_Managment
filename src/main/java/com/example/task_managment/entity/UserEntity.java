@@ -1,12 +1,13 @@
 package com.example.task_managment.entity;
 
+import com.example.task_managment.security.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import javax.management.relation.Role;
+
 import java.util.List;
 
 @Entity
