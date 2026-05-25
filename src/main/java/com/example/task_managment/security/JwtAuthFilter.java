@@ -1,6 +1,7 @@
 package com.example.task_managment.security;
 
 import com.example.task_managment.service.JwtService;
+import com.example.task_managment.service.TokenBlacklistService;
 import com.example.task_managment.service.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -25,12 +26,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserService userService;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        final String authHeader = request.getHeader("Authentication");
+        final String authHeader = request.getHeader("Authorization");
         String token = null;
         String username = null;
 
@@ -49,6 +51,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             UserDetails userDetails = new User(username, "", authorities);
 
             if (!jwtService.validateToken(token)) {
+
+                if (tokenBlacklistService.isBlacklisted(token)){
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
+                }
 
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(

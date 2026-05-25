@@ -19,16 +19,20 @@ import javax.crypto.SecretKey;
 @Service
 public class JwtService {
 
-    private static final String secretKey = "mySecretKeymySecretKeymySecretKey1234";
-    private static final long expirationTime = 1000 * 60 * 60;
+    private static final String accessKey = "mySecretKeymySecretKeymySecretKey1234";
+    private static final String refreshKey = "myRefreshKeymyRefreshKeymyRefreshKey1234";
 
-    private SecretKey getSignKey(){
-        return Keys.hmacShaKeyFor(
-                secretKey.getBytes()
-        );
+    private static final long accessExpirationTime = 1000 * 60 * 60;
+    private static final long refreshExpirationTime = 1000 * 60 * 60 * 24 * 7;
+
+    private SecretKey getAccessSignKey(){
+        return Keys.hmacShaKeyFor(accessKey.getBytes());
+    }
+    private SecretKey getRefreshSignKey(){
+        return Keys.hmacShaKeyFor(refreshKey.getBytes());
     }
 
-    public String generateToken(UserDetails userDetails){
+    public String generateAccessToken(UserDetails userDetails){
 
         List<String> roles = userDetails
                 .getAuthorities()
@@ -43,14 +47,45 @@ public class JwtService {
                 .claims(claims)
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expirationTime))
-                .signWith(getSignKey())
+                .expiration(new Date(System.currentTimeMillis() + accessExpirationTime))
+                .signWith(getAccessSignKey())
                 .compact();
+    }
+
+    public String generateRefreshToken(UserDetails userDetails){
+        return Jwts.builder()
+                .subject(userDetails.getUsername())
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis()+refreshExpirationTime))
+                .signWith(getRefreshSignKey())
+                .compact();
+    }
+
+    public String refreshAccessToken(String refreshToken){
+        try{
+            String username = Jwts.parser()
+                    .verifyWith(getRefreshSignKey())
+                    .build()
+                    .parseSignedClaims(refreshToken)
+                    .getPayload()
+                    .getSubject();
+
+            return Jwts.builder()
+                    .subject(username)
+                    .issuedAt(new Date())
+                    .expiration(new Date(System.currentTimeMillis() + accessExpirationTime))
+                    .signWith(getAccessSignKey())
+                    .compact();
+        }catch (Exception e){
+            throw new RuntimeException("Invalid or expired refresh token");
+        }
+
+
     }
 
     private Claims extractAllClaims(String token){
         return Jwts.parser()
-                .verifyWith(getSignKey())
+                .verifyWith(getAccessSignKey())
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

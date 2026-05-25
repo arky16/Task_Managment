@@ -26,7 +26,10 @@ public class Tasks {
 
     private LocalDate deadline;
 
+    private String owner;
+
+
     @ManyToOne
     @JoinColumn(name = "task_id")
-    private com.example.task_managment.entity.UserEntity user;
+    private UserEntity user;
 }

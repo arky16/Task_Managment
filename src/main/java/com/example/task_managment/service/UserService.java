@@ -7,6 +7,11 @@ import com.example.task_managment.repository.UserRepository;
 import java.util.List;
 
 import com.example.task_managment.security.Role;
+import dto.AuthRequest;
+import dto.RegisterRequest;
+import dto.UserResponse;
+import exception.ResourceNotFoundException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,10 +27,12 @@ public class UserService implements UserDetailsService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public  UserService(UserRepository userRepository, PasswordEncoder passwordEncoder){
+    public  UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -40,16 +47,40 @@ public class UserService implements UserDetailsService {
                 List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
         );
     }
-    public UserEntity registerUser(UserEntity user){
-        user.setPassword(
-                passwordEncoder.encode(user.getPassword())
-        );
 
-        if (user.getRole() == null){
-            user.setRole(Role.USER);
+    public String login(AuthRequest request){
+
+        UserEntity user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new ResourceNotFoundException("User '" + request.getUsername() + "' not found"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())){
+            throw new BadCredentialsException("Invalid password");
         }
 
-        return userRepository.save(user);
+        return jwtService.generateAccessToken(user);
+    }
+
+    public UserResponse registerUser(RegisterRequest request){
+
+        if (request.getPassword().length() < 6){
+            throw new BadCredentialsException("Password must be at least 6 characters");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setUsername(request.getUsername());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.USER);
+
+        UserEntity savedUser = userRepository.save(user);
+
+        return new UserResponse(
+                savedUser.getUsername(),
+                savedUser.getId(),
+                savedUser.getRole()
+                );
+
+
+
     }
 
     public List<UserEntity> getAllUsers(){return userRepository.findAll();}

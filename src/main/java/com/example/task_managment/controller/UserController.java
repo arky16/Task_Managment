@@ -21,11 +21,11 @@ public class UserController {
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public List<UserEntity> getAllUsers(){return userService.getAllUsers();}
 
-    @PostMapping("/user")
+    @PostMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
     public UserEntity addUser(UserEntity user){return userService.addUser(user);}
 
-    @DeleteMapping("/user")
+    @DeleteMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteUser(UserEntity user){userService.deleteUser(user);}
 
