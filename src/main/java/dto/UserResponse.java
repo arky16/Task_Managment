@@ -9,6 +9,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class UserResponse {
     private String username;
+    private String email;
     private Long id;
     private Role role;
 }
