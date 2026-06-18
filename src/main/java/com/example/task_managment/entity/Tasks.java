@@ -1,5 +1,6 @@
 package com.example.task_managment.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,10 +27,13 @@ public class Tasks {
 
     private LocalDate deadline;
 
+    private String priority;
+
     private String owner;
 
 
     @ManyToOne
     @JoinColumn(name = "task_id")
+    @JsonIgnore
     private UserEntity user;
 }

@@ -11,6 +11,7 @@ import dto.AuthRequest;
 import dto.RegisterRequest;
 import dto.UserResponse;
 import exception.ResourceNotFoundException;
+import lombok.AllArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;

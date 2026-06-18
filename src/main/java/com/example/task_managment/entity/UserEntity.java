@@ -26,6 +26,7 @@ public class UserEntity implements UserDetails {
 
     private String email;
 
+    @Column(unique = true)
     private String username;
 
     private String password;

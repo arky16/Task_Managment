@@ -11,8 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-
-
+import java.util.List;
 
 
 @RestController
@@ -22,11 +21,22 @@ public class TaskController {
     private TaskService taskService;
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    public Tasks getTasksById(Long id){return taskService.getTaskById(id);}
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
+    public ResponseEntity<Tasks> getTasksById(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails){
+        return ResponseEntity.ok(taskService.getTaskById(id));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
+    public ResponseEntity<List<Tasks>> getAllTasks(@AuthenticationPrincipal UserDetails userDetails){
+        System.out.println("User: " + userDetails.getUsername() );
+        System.out.println("Authorities:" + userDetails.getAuthorities());
+        return ResponseEntity.ok(taskService.getAllTasksByUser(userDetails.getUsername()));
+    }
+
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<Tasks> createTask(
             @RequestBody TaskRequest request,
             @AuthenticationPrincipal UserDetails userDetails) throws BadRequestException {
@@ -37,7 +47,7 @@ public class TaskController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<?> deleteTask(
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails userDetails){
@@ -46,7 +56,7 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<Tasks> editTask(
             @PathVariable Long id,
             @RequestBody TaskRequest request,
@@ -56,13 +66,13 @@ public class TaskController {
     }
 
     @PostMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public Tasks assignTask(@RequestBody Tasks task){
         return taskService.assignTask(task);
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<Tasks> updateStatus(
             @PathVariable Long id,
             @RequestBody TaskRequest request,

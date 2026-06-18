@@ -105,7 +105,7 @@ public class JwtService {
 
     public boolean validateToken(String token){
         try {
-            return isTokenExpired(token);
+            return !isTokenExpired(token);
         } catch (Exception e){
             return false;
         }

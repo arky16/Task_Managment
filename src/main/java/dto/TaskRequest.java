@@ -6,12 +6,17 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Data
 @Getter
 @Setter
 @AllArgsConstructor
 public class TaskRequest {
-    String title;
-    String description;
-    String status;
+    private String title;
+    private String description;
+    private String status = "TODO";
+    private String priority;
+    private LocalDate deadline;
+
 }

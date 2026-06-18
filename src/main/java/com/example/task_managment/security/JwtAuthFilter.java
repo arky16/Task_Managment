@@ -33,43 +33,50 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         final String authHeader = request.getHeader("Authorization");
-        String token = null;
-        String username = null;
 
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-
-            token = authHeader.substring(7);
-            username = jwtService.extractUsername(token);
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
         }
 
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        final String token = authHeader.substring(7);
 
-            var roles = jwtService.extractRoles(token);
+        try {
+            final String username = jwtService.extractUsername(token);
 
-            var authorities = roles.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList());
+            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            UserDetails userDetails = new User(username, "", authorities);
+                var roles = jwtService.extractRoles(token);
 
-            if (!jwtService.validateToken(token)) {
+                var authorities = roles.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList());
 
-                if (tokenBlacklistService.isBlacklisted(token)){
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    return;
+
+                UserDetails userDetails = new User(username, "", authorities);
+
+                if (jwtService.validateToken(token)) {
+
+                    if (tokenBlacklistService.isBlacklisted(token)) {
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        return;
+                    }
+
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails,
+                                    null,
+                                    userDetails.getAuthorities()
+                            );
+
+                    authToken.setDetails(
+                            new WebAuthenticationDetailsSource().buildDetails(request)
+                    );
+
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
-
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,
-                                userDetails.getAuthorities()
-                        );
-
-                authToken.setDetails(
-                        new WebAuthenticationDetailsSource().buildDetails(request)
-                );
-
-                SecurityContextHolder.getContext().setAuthentication(authToken);
             }
+        } catch (Exception e) {
+            System.out.println("JWT error: " + e.getMessage());
+            SecurityContextHolder.clearContext();
         }
         filterChain.doFilter(request,response);
     }
