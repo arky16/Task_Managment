@@ -50,7 +50,7 @@ A full-stack Task Management application that allows users to register, log in, 
 task-management/
 │
 ├── frontend/      # Next.js application
-└── backend/       # Spring Boot REST API
+└── src/main/java       # Spring Boot REST API
 ```
 
 ---
